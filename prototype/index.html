@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F5F7FA">
+  <title>App Central — Maquette Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">🏡</span>
+        <div><strong>App Central</strong><small>La maison, bien organisée</small></div>
+      </div>
+      <nav id="main-nav" aria-label="Modules de l’application">
+        <button class="nav-item active" data-view="central"><span>⌂</span> Central</button>
+        <button class="nav-item" data-module="tasks"><span>✓</span> Tâches</button>
+        <button class="nav-item" data-module="meals"><span>🍽</span> Repas</button>
+        <button class="nav-item" data-module="groceries"><span>🛒</span> Courses & stock</button>
+        <button class="nav-item" data-module="agenda"><span>📅</span> Agenda</button>
+        <button class="nav-item" data-module="budget"><span>💶</span> Budget</button>
+        <button class="nav-item" data-module="family"><span>🏠</span> Maison & famille</button>
+        <button class="nav-item" data-module="documents"><span>📄</span> Documents</button>
+        <button class="nav-item" data-module="projects"><span>🚧</span> Projets</button>
+        <button class="nav-item" data-module="memory"><span>📖</span> Mémoire</button>
+        <button class="nav-item" data-module="timers"><span>⏱</span> Chronos</button>
+        <button class="nav-item" data-module="settings"><span>⚙</span> Réglages</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="offline"><i></i> Hors ligne</span>
+        <button id="theme-toggle" type="button">🌙 Nuit</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">TABLEAU DE BORD</p>
+          <h1 id="page-title">Central</h1>
+          <p id="page-subtitle" class="muted">Tout ce qui compte, au même endroit.</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="search"><span>⌕</span><input id="global-search" type="search" placeholder="Rechercher un module, une tâche…"></label>
+          <button id="mode-toggle" type="button" class="secondary">👤 Parent</button>
+          <button id="theme-toggle-top" type="button" class="icon-button" aria-label="Changer de thème">🌙</button>
+        </div>
+      </header>
+
+      <main id="content">
+        <section id="central-view" class="view">
+          <div class="hero card">
+            <div>
+              <p class="eyebrow">VOTRE MAISON EN UN COUP D’ŒIL</p>
+              <h2 id="greeting">Bonjour, voici ta maison</h2>
+              <p class="muted">Les infos essentielles, les actions utiles et tous les carnets familiaux.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="primary" data-action="task">＋ Tâche</button>
+              <button class="secondary" data-action="agenda">＋ Rendez-vous</button>
+              <button class="secondary" data-action="document">＋ Document</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <button class="kpi card" data-module="tasks"><span>✓ Tâches</span><strong id="kpi-tasks">4</strong><small id="kpi-tasks-detail">à faire aujourd’hui</small></button>
+            <button class="kpi card" data-module="agenda"><span>📅 Prochain RDV</span><strong id="kpi-agenda">Demain</strong><small id="kpi-agenda-detail">Dentiste · 09:30</small></button>
+            <button class="kpi card" data-module="meals"><span>🍽 Repas</span><strong id="kpi-meals">Pâtes</strong><small id="kpi-meals-detail">Midi · Soupe le soir</small></button>
+            <button class="kpi card" data-module="groceries"><span>🛒 Courses</span><strong id="kpi-groceries">3</strong><small id="kpi-groceries-detail">articles à racheter</small></button>
+            <button class="kpi card" data-module="budget"><span>💶 Budget</span><strong id="kpi-budget">2</strong><small id="kpi-budget-detail">factures à payer</small></button>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="card span-2">
+              <div class="card-head"><div><p class="eyebrow">AUJOURD’HUI</p><h2>À faire</h2></div><button class="text-button" data-module="tasks">Tout voir →</button></div>
+              <div id="today-list" class="list"></div>
+            </section>
+            <section class="card">
+              <div class="card-head"><div><p class="eyebrow">AGENDA</p><h2>Prochain rendez-vous</h2></div></div>
+              <div id="next-event" class="list"></div>
+            </section>
+            <section class="card">
+              <div class="card-head"><div><p class="eyebrow">Repas</p><h2>Repas du jour</h2></div><button class="text-button" data-action="meal">Modifier</button></div>
+              <div id="meal-card" class="meal-card"></div>
+            </section>
+            <section class="card">
+              <div class="card-head"><div><p class="eyebrow">MAISON & FAMILLE</p><h2>À venir</h2></div><button class="text-button" data-module="family">Ouvrir →</button></div>
+              <div id="family-card" class="list"></div>
+            </section>
+            <section class="card span-2">
+              <div class="card-head"><div><p class="eyebrow">TOUT EST RÉUNI</p><h2>Tous les carnets</h2></div><span class="muted small">Clique pour ouvrir</span></div>
+              <div id="module-grid" class="module-grid"></div>
+            </section>
+            <section class="card parent-only">
+              <div class="card-head"><div><p class="eyebrow">MÉMO</p><h2>Notes famille</h2></div></div>
+              <div id="notes-list" class="list notes-list"></div>
+              <form id="note-form" class="note-form"><input id="note-input" required maxlength="140" placeholder="Écrire une note…"><select id="note-author"><option>Famille</option><option>Papa</option><option>Maman</option><option>Hugo</option></select><button class="primary" type="submit">＋</button></form>
+            </section>
+          </div>
+        </section>
+
+        <section id="module-view" class="view hidden">
+          <div class="card module-page">
+            <div class="card-head"><div><p id="module-kicker" class="eyebrow">CARNET</p><h2 id="module-title"></h2><p id="module-description" class="muted"></p></div><button id="module-back" class="secondary" type="button">← Central</button></div>
+            <div class="module-toolbar"><button class="primary" data-action="module-add">＋ Ajouter</button><span id="module-count" class="muted small"></span></div>
+            <div id="module-content" class="list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card card">
+      <div class="card-head"><h2 id="modal-title">Ajouter</h2><button id="modal-close" class="icon-button" type="button" aria-label="Fermer">✕</button></div>
+      <form id="modal-form">
+        <input id="modal-input" required maxlength="100" placeholder="Titre ou information…">
+        <label>Pour <select id="modal-who"><option>Famille</option><option>Papa</option><option>Maman</option><option>Hugo</option></select></label>
+        <div class="modal-actions"><button id="modal-cancel" class="secondary" type="button">Annuler</button><button class="primary" type="submit">Enregistrer ✓</button></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
