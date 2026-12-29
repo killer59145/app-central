@@ -1,5 +1,5 @@
 {
-  "name": "tableau-famille",
+  "name": "app-central",
   "private": true,
   "scripts": {
     "test": "node tests/run.js"

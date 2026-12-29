@@ -852,7 +852,7 @@
       activeTab: 'home',
       appMode: 'complet',
       budget: { abonnements: [], depenses: [], plafonds: { courses: 0, cantine: 0, autres: 0 }, plafondsPersonnels: {}, objectifs: [], categories: [{ id: 'courses', label: 'Courses' }, { id: 'cantine', label: 'Cantine' }, { id: 'autres', label: 'Autres' }] },
-      themeMode: 'dark',
+      themeMode: 'light',
       nightDim: false,
       wakeLockEnabled: true,
       nightStartHour: 0,
@@ -5591,7 +5591,7 @@
     }
 
     function resolveEffectiveThemeMode() {
-      const mode = state.themeMode || 'dark';
+      const mode = state.themeMode || 'light';
       if (mode === 'light' || mode === 'dark') return mode;
       const startH = Math.max(0, Math.min(23, Number(state.nightStartHour ?? 0)));
       const endH = Math.max(0, Math.min(23, Number(state.nightEndHour ?? 7)));
@@ -5604,7 +5604,9 @@
     function applyThemeAndPrefs() {
       const effective = resolveEffectiveThemeMode();
       document.documentElement.setAttribute('data-theme', effective);
-      const mode = state.themeMode || 'dark';
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', effective === 'dark' ? '#102A2A' : '#F7F3EC');
+      const mode = state.themeMode || 'light';
       const lbl = document.getElementById('theme-btn-label');
       if (lbl) {
         if (mode === 'dark') lbl.textContent = '🌙 Nuit';
@@ -6902,8 +6904,8 @@
     document.getElementById('btn-undo-global').addEventListener('click', performUndo);
     document.getElementById('btn-undo-kid').addEventListener('click', performUndo);
     document.getElementById('btn-cycle-theme').addEventListener('click', () => {
-      const order = ['dark', 'light', 'auto'];
-      const cur = state.themeMode || 'dark';
+      const order = ['light', 'dark', 'auto'];
+      const cur = state.themeMode || 'light';
       state.themeMode = order[(order.indexOf(cur) + 1) % order.length];
       saveState();
       applyThemeAndPrefs();
