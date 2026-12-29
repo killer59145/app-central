@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Tableau de la Maison — Édition Nuit (v6-25)</title>
-  <meta name="theme-color" content="#0C1316" />
+  <title>App Central — La maison, bien organisée (v6-26)</title>
+  <meta name="theme-color" content="#F7F3EC" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="central.css" />
 </head>
 <body class="kiosk p-3.5 sm:p-5 flex flex-col justify-between gap-4 min-h-screen">
 <div id="season-decor" class="season-decor" aria-hidden="true"></div>
@@ -998,9 +999,12 @@
         </div>
       </div>
 
-      <div class="hidden md:block text-center">
-        <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.15em] text-slate-300">Tableau de la Maison</div>
-        <div class="text-xs text-slate-500">Commandes &amp; vie quotidienne</div>
+      <div id="central-brand" class="hidden md:block text-center">
+        <span aria-hidden="true">🏡</span>
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.15em] text-slate-300">App Central</div>
+          <div class="text-xs text-slate-500">La maison, bien organisée</div>
+        </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
@@ -1600,7 +1604,7 @@
           <button id="btn-forget-session-pw" type="button" class="min-h-[44px] px-4 rounded-xl bg-white/10 text-xs font-extrabold text-white cursor-pointer">Oublier</button>
         </div>
         <div id="storage-usage" class="text-xs text-slate-400 py-1"></div>
-        <p class="text-xs text-slate-400">Version actuelle : <strong class="text-slate-200">v6.25</strong> • Toutes les données (tâches, repas, courses, agenda, notes, carnets Maison &amp; famille, balade chien et univers d'Hugo) sont enregistrées dans le navigateur.</p>
+        <p class="text-xs text-slate-400">Version actuelle : <strong class="text-slate-200">v6.26</strong> • Toutes les données (tâches, repas, courses, agenda, notes, carnets Maison &amp; famille, balade chien et univers d'Hugo) sont enregistrées dans le navigateur.</p>
         <div class="flex flex-wrap gap-2">
           <button id="btn-share-backup" type="button" class="min-h-[46px] px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs cursor-pointer">📤 Envoyer une copie hors tablette</button>
           <button id="btn-export-json" type="button" class="min-h-[46px] px-4 rounded-xl bg-teal-600 text-white font-extrabold text-xs cursor-pointer">💾 Sauvegarder en JSON (Chrome)</button>
