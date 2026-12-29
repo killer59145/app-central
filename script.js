@@ -3386,6 +3386,155 @@
       card.innerHTML = `<div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">🔔 À ne pas oublier</div><div class="space-y-1 max-h-[115px] overflow-y-auto custom-scroll pr-1">${rows.join('')}</div>`;
     }
 
+    let homeDetailedVisible = false;
+    function centralSetText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+    function centralUpcomingAgenda(limit = 3) {
+      const isoToday = todayISO();
+      const base = parseISODateLocal(isoToday);
+      const now = new Date();
+      const nowHM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const out = [];
+      for (let offset = 0; offset < 62 && out.length < limit; offset++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+        const iso = isoFromDate(d);
+        const events = (Array.isArray(state.agenda) ? state.agenda : [])
+          .filter((event) => matchesAgendaOnDate(event, iso))
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        for (const event of events) {
+          if (offset === 0 && (event.time || '23:59') < nowHM) continue;
+          out.push({ event, iso });
+          if (out.length >= limit) break;
+        }
+      }
+      return out;
+    }
+    function renderCentralView() {
+      const central = document.getElementById('central-dashboard');
+      const detailBar = document.getElementById('central-detail-bar');
+      const detailed = document.getElementById('home-detailed-view');
+      if (central) central.classList.toggle('hidden', homeDetailedVisible);
+      if (detailBar) detailBar.classList.toggle('hidden', !homeDetailedVisible);
+      if (detailed) detailed.classList.toggle('hidden', !homeDetailedVisible);
+    }
+    function openCentralTab(tab) {
+      homeDetailedVisible = false;
+      state.activeTab = tab || 'home';
+      saveState();
+      renderNavigation();
+      if (state.activeTab === 'tasks') renderAllTasksPage();
+      if (state.activeTab === 'meals') renderMealsAndGroceries();
+      if (state.activeTab === 'agenda') { renderAgenda(); renderAgendaMonth(); }
+      if (state.activeTab === 'stock') renderStock();
+      if (state.activeTab === 'family') { familyHubTab = 'bord'; renderFamilyHub(); }
+      if (state.activeTab === 'home') renderCentralView();
+    }
+    function runCentralAction(action) {
+      if (action === 'task') { openTaskPlannerModal(); return; }
+      if (action === 'agenda') { openQuickAgendaModal(); return; }
+      if (action === 'meal') { openCentralTab('meals'); setMealsView('planning'); return; }
+      if (action === 'grocery') {
+        openCentralTab('meals');
+        setMealsView('courses');
+        setTimeout(() => document.getElementById('grocery-input')?.focus(), 0);
+        return;
+      }
+      if (action === 'note') document.getElementById('central-note-text')?.focus();
+    }
+    function renderCentralDashboard() {
+      renderCentralView();
+      const root = document.getElementById('central-dashboard');
+      if (!root) return;
+      const isoToday = todayISO();
+      const dayIdx = todayDayIndex();
+      const scheduled = getHomeTasks(isoToday, dayIdx);
+      const done = scheduled.filter((task) => isTaskDoneForHome(task, isoToday)).length;
+      const remaining = scheduled.length - done;
+      const overdue = state.tasks.filter((task) => isTaskOverdue(task, isoToday)).length;
+      centralSetText('central-tasks-value', String(remaining));
+      centralSetText('central-tasks-detail', `${done}/${scheduled.length} terminées${overdue ? ` • ${overdue} en retard` : ''}`);
+
+      const upcoming = centralUpcomingAgenda(3);
+      const next = upcoming[0];
+      centralSetText('central-agenda-value', next ? (next.iso === isoToday ? 'Aujourd’hui' : familyFormatDate(next.iso)) : 'Aucun');
+      centralSetText('central-agenda-detail', next ? `${next.event.time || '--:--'} • ${next.event.title}` : 'Rien de prévu');
+
+      const meal = state.meals[dayIdx] || {};
+      centralSetText('central-meals-value', meal.lunch || meal.dinner || 'À définir');
+      centralSetText('central-meals-detail', `Midi : ${meal.lunch || '—'} • Soir : ${meal.dinner || '—'}`);
+
+      const remainingGroceries = state.groceries.filter((item) => !item.checked).length;
+      const soon = stockSoon();
+      centralSetText('central-groceries-value', String(remainingGroceries));
+      centralSetText('central-groceries-detail', `${remainingGroceries} article${remainingGroceries > 1 ? 's' : ''} • ${soon.length} alerte${soon.length > 1 ? 's' : ''} stock`);
+
+      const stats = familyDashboardStats();
+      const billTotal = stats.bills.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+      centralSetText('central-bills-value', String(stats.bills.length));
+      centralSetText('central-bills-detail', `${fmtEUR(billTotal)} à payer`);
+
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bel après-midi' : 'Bonsoir';
+      centralSetText('central-greeting', `${greeting}, voici ta maison`);
+      centralSetText('central-subtitle', `${remaining} tâche${remaining > 1 ? 's' : ''} à faire • ${next ? `prochain RDV ${next.event.time || ''}` : 'aucun RDV à venir'}`);
+
+      const upcomingEl = document.getElementById('central-upcoming');
+      if (upcomingEl) {
+        upcomingEl.innerHTML = upcoming.length ? upcoming.map(({ event, iso }) => {
+          const dateLabel = iso === isoToday ? 'Aujourd’hui' : familyFormatDate(iso);
+          const meta = `${dateLabel} • ${event.time || '--:--'} • ${profileLabel(event.who || 'Famille')}`;
+          return `<div class="flex items-center justify-between gap-2 text-xs py-1.5 px-2 rounded-lg border bg-white/[0.02]"><div class="min-w-0 flex-1"><div class="text-slate-200 truncate font-medium">${escapeHtml(event.title)}</div><div class="text-slate-500 truncate">${escapeHtml(meta)}</div></div></div>`;
+        }).join('') : '<p class="text-xs text-slate-500 py-1">Aucun rendez-vous à venir.</p>';
+      }
+
+      const familyRows = [];
+      if (stats.bills[0]) {
+        const entry = stats.bills[0];
+        familyRows.push({ title: entry.name || 'Facture', detail: [familyDashboardAmount(entry.amount), entry.dueDate ? `Échéance ${familyFormatDate(entry.dueDate)}` : ''].filter(Boolean).join(' • ') });
+      }
+      if (stats.health[0]) {
+        const entry = stats.health[0];
+        familyRows.push({ title: familyEntryTitle('health', entry), detail: [familyFormatDate(entry.date), entry.time, entry.contact].filter(Boolean).join(' • ') });
+      }
+      if (stats.maintenance[0]) {
+        const entry = stats.maintenance[0];
+        familyRows.push({ title: entry.name || 'Entretien', detail: [entry.nextService ? `Prochain : ${familyFormatDate(entry.nextService)}` : '', entry.category].filter(Boolean).join(' • ') });
+      }
+      if (stats.birthdays[0]) {
+        const { entry, next: nextBirthday } = stats.birthdays[0];
+        familyRows.push({ title: entry.person || 'Anniversaire', detail: [`Prochain : ${familyFormatDate(nextBirthday)}`, entry.gift ? `Cadeau : ${entry.gift}` : ''].filter(Boolean).join(' • ') });
+      }
+      const familyEl = document.getElementById('central-family');
+      if (familyEl) {
+        familyEl.innerHTML = familyRows.length ? familyRows.slice(0, 4).map((row) => `<div class="family-dash-row"><div><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.detail)}</small></div></div>`).join('') : '<p class="pd-empty">Aucun élément à venir dans les carnets.</p>';
+      }
+
+      const notesEl = document.getElementById('central-notes');
+      if (notesEl) {
+        const notes = noteList().slice(0, 3);
+        notesEl.innerHTML = notes.length ? notes.map((note) => `<div class="flex items-start gap-2 rounded-xl bg-white/[0.03] border border-white/[0.06] p-2"><div class="flex-1 min-w-0"><div class="text-xs sm:text-sm text-slate-100 break-words">${escapeHtml(note.text)}</div><div class="flex items-center gap-1.5 mt-1"><span class="inline-flex px-1.5 py-0.5 rounded text-[11px] font-bold ${badgeClass(note.author)}" style="${badgeStyle(note.author)}">${escapeHtml(note.author)}</span></div></div></div>`).join('') : '<p class="text-xs text-slate-500 py-1">Aucune note pour le moment.</p>';
+      }
+      renderCentralView();
+    }
+
+    document.getElementById('central-detail-toggle')?.addEventListener('click', () => { homeDetailedVisible = true; renderCentralView(); });
+    document.getElementById('central-back-button')?.addEventListener('click', () => { homeDetailedVisible = false; renderCentralDashboard(); });
+    document.getElementById('central-dashboard')?.addEventListener('click', (event) => {
+      const tabButton = event.target.closest('[data-central-tab]');
+      if (tabButton) { openCentralTab(tabButton.dataset.centralTab); return; }
+      const actionButton = event.target.closest('[data-central-action]');
+      if (actionButton) runCentralAction(actionButton.dataset.centralAction);
+    });
+    document.getElementById('central-note-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const textEl = document.getElementById('central-note-text');
+      const authorEl = document.getElementById('central-note-author');
+      addNote(textEl?.value || '', authorEl?.value || 'Famille');
+      if (textEl) textEl.value = '';
+    });
+
     function renderDashboard() {
       renderTomorrow();
       renderReminders();
@@ -3609,6 +3758,7 @@
         document.getElementById('ss-dog-who').textContent = `Par ${state.dog.lastBy}${ago ? ` • ${ago}` : ''}`;
         if (dogUndoBtn) dogUndoBtn.classList.remove('hidden');
       }
+      renderCentralDashboard();
     }
 
     // ---------- Repas : tableau de bord et onglets ----------
@@ -5752,7 +5902,9 @@
     document.querySelectorAll('#bottom-nav [data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const map = { today: 'home', tasks: 'tasks', meals: 'meals', agenda: 'agenda', stock: 'stock', timers: 'timers', settings: 'settings', budget: 'budget', family: 'family' };
-        state.activeTab = map[btn.dataset.tab] || 'home';
+        const nextTab = map[btn.dataset.tab] || 'home';
+        if (nextTab === 'home') homeDetailedVisible = false;
+        state.activeTab = nextTab;
         saveState(); renderNavigation();
         if (state.activeTab === 'tasks') renderAllTasksPage();
         if (state.activeTab === 'family') { familyHubTab = 'bord'; renderFamilyHub(); }
@@ -5760,7 +5912,9 @@
     });
     document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.activeTab = btn.dataset.jumpTab || 'home';
+        const nextTab = btn.dataset.jumpTab || 'home';
+        if (nextTab === 'home') homeDetailedVisible = false;
+        state.activeTab = nextTab;
         saveState(); renderNavigation();
         if (state.activeTab === 'tasks') renderAllTasksPage();
         if (state.activeTab === 'family') { familyHubTab = 'bord'; renderFamilyHub(); }
@@ -8333,16 +8487,16 @@
         return `<div class="flex items-start gap-2 rounded-xl bg-white/[0.03] border border-white/[0.06] p-2"><div class="flex-1 min-w-0"><div class="text-xs sm:text-sm text-slate-100 break-words">${escapeHtml(n.text)}</div><div class="flex items-center gap-1.5 mt-1"><span class="inline-flex px-1.5 py-0.5 rounded text-[11px] font-bold ${badgeClass(n.author)}" style="${badgeStyle(n.author)}">${escapeHtml(n.author)}</span>${date ? `<span class="text-[11px] text-slate-500">${date}</span>` : ''}</div></div><button type="button" data-note-delete="${escapeHtml(n.id)}" aria-label="Supprimer la note" class="min-h-[32px] px-2 rounded-lg text-slate-500 hover:text-rose-300 cursor-pointer shrink-0">✕</button></div>`;
       }).join('') : '<p class="text-xs text-slate-500 py-1">Aucune note pour le moment. Écrivez un mot pour la famille !</p>';
     }
-    function addNote() {
+    function addNote(textOverride, authorOverride) {
       const textEl = document.getElementById('note-text');
       const authorEl = document.getElementById('note-author');
-      if (!textEl) return;
-      const text = textEl.value.trim().slice(0, 140);
+      const text = String(textOverride ?? textEl?.value ?? '').trim().slice(0, 140);
+      const author = String(authorOverride || authorEl?.value || 'Famille').slice(0, 20);
       if (!text) { showToast('Écrivez d’abord une note'); return; }
       if (!Array.isArray(state.noteList)) state.noteList = [];
-      state.noteList.unshift({ id: `n-${Date.now()}-${Math.floor(Math.random() * 1e6)}`, text, author: authorEl?.value || 'Famille', createdAt: new Date().toISOString() });
-      textEl.value = '';
-      saveState(); renderNotes(); showToast('📝 Note ajoutée');
+      state.noteList.unshift({ id: `n-${Date.now()}-${Math.floor(Math.random() * 1e6)}`, text, author, createdAt: new Date().toISOString() });
+      if (textOverride === undefined && textEl) textEl.value = '';
+      saveState(); renderNotes(); renderCentralDashboard(); showToast('📝 Note ajoutée');
     }
     function deleteNote(id) {
       pushUndoSnapshot();

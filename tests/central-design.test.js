@@ -17,7 +17,7 @@ assertEqual(css.split('{').length, css.split('}').length, 'Les accolades CSS doi
 assert(!css.includes('https://'), 'Le nouveau style ne doit pas dépendre d’une ressource externe');
 assertEqual(manifest.short_name, 'App Central', 'Le nom de l’application installée doit être App Central');
 assertEqual(manifest.theme_color, '#F7F3EC', 'La couleur de la barre système doit suivre le thème clair');
-assert(sw.includes("const SW_VERSION = 'v21'"), 'Le cache hors ligne doit être mis à jour');
+assert(sw.includes("const SW_VERSION = 'v22'"), 'Le cache hors ligne doit être mis à jour');
 assert(sw.includes("'central.css'"), 'Le nouveau style doit être inclus dans le shell hors ligne');
 
 {

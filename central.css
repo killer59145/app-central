@@ -1,4 +1,5 @@
 /* App Central — direction visuelle chaleureuse et lisible */
+#home-detailed-view { display: contents; }
 :root {
   --central-bg: #F7F3EC;
   --central-surface: #FFFFFF;
@@ -229,7 +230,7 @@ html[data-theme="light"] #clock-date {
   color: var(--central-ink) !important;
 }
 
-html[data-theme="light"] #tab-home > section.panel-card:first-child {
+html[data-theme="light"] #home-detailed-view > section.panel-card:first-child {
   background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
   border-color: rgba(15, 118, 110, .22);
 }
@@ -377,5 +378,76 @@ html.high-contrast[data-theme="light"] .panel-card .text-slate-500 {
   html[data-theme="light"] #app-shell button,
   html[data-theme="light"] .panel-card button {
     transition: none !important;
+  }
+}
+
+#central-dashboard {
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+
+#central-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
+}
+
+html[data-theme="dark"] #central-hero {
+  background: linear-gradient(135deg, #173B3A 0%, #3B352A 100%);
+  border-color: rgba(244, 185, 66, .35);
+}
+
+#central-kpis > button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#central-kpis strong,
+#central-kpis small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#central-details {
+  align-items: start;
+}
+
+#central-detail-bar {
+  grid-column: 1 / -1;
+}
+
+#central-notes-card form {
+  margin-top: 10px;
+}
+
+@media (min-width: 900px) {
+  #central-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #central-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #central-notes-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 660px) {
+  #central-dashboard {
+    gap: 8px;
+  }
+  #central-hero {
+    padding: 10px;
+  }
+  #central-kpis {
+    gap: 6px;
+  }
+  #central-kpis > button {
+    padding: 8px;
+  }
+  #central-details {
+    gap: 8px;
   }
 }
