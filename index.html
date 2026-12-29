@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>App Central — La maison, bien organisée (v6-26)</title>
+  <title>App Central — La maison, bien organisée (v6-27)</title>
   <meta name="theme-color" content="#F7F3EC" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
@@ -1023,6 +1023,93 @@
     </header>
 
     <main id="tab-home" class="tab-section grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+      <section id="central-dashboard" class="lg:col-span-12 grid grid-cols-1 gap-3.5" aria-label="Tableau central">
+        <div id="central-hero" class="panel-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">App Central</div>
+            <h2 id="central-greeting" class="font-display text-2xl font-extrabold text-white">Bonjour, voici ta maison</h2>
+            <p id="central-subtitle" class="text-sm text-slate-400">Tout est réuni au même endroit.</p>
+          </div>
+          <button id="central-detail-toggle" type="button" class="min-h-[44px] px-4 rounded-xl bg-white/10 text-xs font-extrabold text-slate-200 cursor-pointer">Vue détaillée →</button>
+        </div>
+
+        <div id="central-kpis" class="grid grid-cols-2 gap-2.5">
+          <button id="central-card-tasks" type="button" data-central-tab="tasks" class="panel-card p-3.5 text-left cursor-pointer">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">✓ Tâches</span>
+            <strong id="central-tasks-value" class="block text-2xl font-extrabold text-white">0</strong>
+            <small id="central-tasks-detail" class="block text-xs text-slate-400">à faire</small>
+          </button>
+          <button id="central-card-agenda" type="button" data-central-tab="agenda" class="panel-card p-3.5 text-left cursor-pointer">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">📅 Prochain RDV</span>
+            <strong id="central-agenda-value" class="block text-2xl font-extrabold text-white">Aucun</strong>
+            <small id="central-agenda-detail" class="block text-xs text-slate-400">Rien de prévu</small>
+          </button>
+          <button id="central-card-meals" type="button" data-central-tab="meals" class="panel-card p-3.5 text-left cursor-pointer">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🍽 Repas</span>
+            <strong id="central-meals-value" class="block text-2xl font-extrabold text-white">À définir</strong>
+            <small id="central-meals-detail" class="block text-xs text-slate-400">Midi et soir</small>
+          </button>
+          <button id="central-card-groceries" type="button" data-central-tab="stock" class="panel-card p-3.5 text-left cursor-pointer">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🛒 Courses &amp; stock</span>
+            <strong id="central-groceries-value" class="block text-2xl font-extrabold text-white">0</strong>
+            <small id="central-groceries-detail" class="block text-xs text-slate-400">article à racheter</small>
+          </button>
+          <button id="central-card-bills" type="button" data-central-tab="family" class="panel-card p-3.5 text-left cursor-pointer">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🧾 Factures</span>
+            <strong id="central-bills-value" class="block text-2xl font-extrabold text-white">0</strong>
+            <small id="central-bills-detail" class="block text-xs text-slate-400">à payer</small>
+          </button>
+        </div>
+
+        <div class="panel-card p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">⚡ Actions rapides</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="central-add-task" type="button" data-central-action="task" class="min-h-[44px] px-3 rounded-xl bg-amber-600 text-white text-xs font-extrabold cursor-pointer">＋ Tâche</button>
+            <button id="central-add-agenda" type="button" data-central-action="agenda" class="min-h-[44px] px-3 rounded-xl bg-teal-600 text-white text-xs font-extrabold cursor-pointer">＋ RDV</button>
+            <button id="central-add-meal" type="button" data-central-action="meal" class="min-h-[44px] px-3 rounded-xl bg-white/10 text-slate-200 text-xs font-extrabold cursor-pointer">🍽 Repas</button>
+            <button id="central-add-grocery" type="button" data-central-action="grocery" class="min-h-[44px] px-3 rounded-xl bg-white/10 text-slate-200 text-xs font-extrabold cursor-pointer">🛒 Course</button>
+            <button id="central-add-note" type="button" data-central-action="note" class="min-h-[44px] px-3 rounded-xl bg-white/10 text-slate-200 text-xs font-extrabold cursor-pointer">📝 Note</button>
+          </div>
+        </div>
+
+        <div id="central-details" class="grid grid-cols-1 gap-3.5">
+          <section class="panel-card p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">📅 À venir</h2>
+              <button type="button" data-central-tab="agenda" class="text-xs font-extrabold text-amber-400 cursor-pointer">Ouvrir →</button>
+            </div>
+            <div id="central-upcoming" class="space-y-2"></div>
+          </section>
+          <section class="panel-card p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">🏠 Maison &amp; famille</h2>
+              <button type="button" data-central-tab="family" class="text-xs font-extrabold text-amber-400 cursor-pointer">Ouvrir →</button>
+            </div>
+            <div id="central-family" class="space-y-2"></div>
+          </section>
+          <section id="central-notes-card" class="panel-card p-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">📝 Mémo famille</h2>
+            </div>
+            <div id="central-notes" class="space-y-2"></div>
+            <form id="central-note-form" class="flex items-center gap-2">
+              <input id="central-note-text" type="text" maxlength="140" required placeholder="Ajouter une note…" class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white outline-none" />
+              <select id="central-note-author" aria-label="Auteur de la note" class="min-h-[44px] px-2 rounded-xl bg-[#182428] border border-white/10 text-xs font-bold text-white">
+                <option value="Famille">Famille</option><option value="Papa">Papa</option><option value="Maman">Maman</option><option value="Hugo">Hugo</option>
+              </select>
+              <button type="submit" class="min-h-[44px] px-3 rounded-xl bg-teal-600 text-white font-extrabold text-xs cursor-pointer">＋</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <div id="central-detail-bar" class="lg:col-span-12 hidden flex items-center justify-between gap-2">
+        <h2 class="font-display text-xl font-extrabold text-white">✓ Aujourd’hui — vue détaillée</h2>
+        <button id="central-back-button" type="button" class="min-h-[44px] px-4 rounded-xl bg-white/10 text-xs font-extrabold text-slate-200 cursor-pointer">← Central</button>
+      </div>
+      <div id="home-detailed-view" class="hidden">
       <section class="panel-card lg:col-span-5 p-4 sm:p-5 h-full flex flex-col justify-between gap-3.5">
         <div class="flex flex-col gap-3 flex-1 min-h-0">
           <div class="flex flex-col gap-2">
@@ -1180,6 +1267,7 @@
           <span id="hugo-step-status" class="block text-xs font-bold truncate w-full text-white/90">Prochain palier dans 5 ⭐</span>
         </button>
       </div>
+      </div>
     </main>
 
     <section id="tab-tasks" class="tab-section hidden flex-1 tk-page" data-view="bord">
@@ -1238,7 +1326,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="btn-reset-generic-meals" type="button" class="min-h-[32px] px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-[13px] font-extrabold text-slate-200 cursor-pointer">Nettoyer génériques</button>
             <button id="btn-clear-week-meals" type="button" class="min-h-[32px] px-2.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-[13px] font-extrabold text-rose-200 cursor-pointer">Vider semaine</button>
-            <button type="button" data-jump-tab="home" class="text-xs font-extrabold text-amber-400 hover:underline cursor-pointer ml-1">← Aujourd'hui</button>
+            <button type="button" data-jump-tab="home" class="text-xs font-extrabold text-amber-400 hover:underline cursor-pointer ml-1">← Central</button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2"><button id="meal-week-0" type="button"></button><button id="meal-week-1" type="button"></button></div>
@@ -1300,7 +1388,7 @@
       <div class="panel-card ag-form lg:col-span-5 p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 id="agenda-form-title" class="font-display text-xl font-extrabold text-white">➕ Nouveau rendez-vous</h2>
-          <button type="button" data-jump-tab="home" class="text-xs font-extrabold text-amber-400 hover:underline cursor-pointer">← Aujourd'hui</button>
+          <button type="button" data-jump-tab="home" class="text-xs font-extrabold text-amber-400 hover:underline cursor-pointer">← Central</button>
         </div>
         <form id="agenda-form" class="space-y-2.5">
           <input id="agenda-edit-id" type="hidden" value="" />
@@ -1604,7 +1692,7 @@
           <button id="btn-forget-session-pw" type="button" class="min-h-[44px] px-4 rounded-xl bg-white/10 text-xs font-extrabold text-white cursor-pointer">Oublier</button>
         </div>
         <div id="storage-usage" class="text-xs text-slate-400 py-1"></div>
-        <p class="text-xs text-slate-400">Version actuelle : <strong class="text-slate-200">v6.26</strong> • Toutes les données (tâches, repas, courses, agenda, notes, carnets Maison &amp; famille, balade chien et univers d'Hugo) sont enregistrées dans le navigateur.</p>
+        <p class="text-xs text-slate-400">Version actuelle : <strong class="text-slate-200">v6.27</strong> • Toutes les données (tâches, repas, courses, agenda, notes, carnets Maison &amp; famille, balade chien et univers d'Hugo) sont enregistrées dans le navigateur.</p>
         <div class="flex flex-wrap gap-2">
           <button id="btn-share-backup" type="button" class="min-h-[46px] px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs cursor-pointer">📤 Envoyer une copie hors tablette</button>
           <button id="btn-export-json" type="button" class="min-h-[46px] px-4 rounded-xl bg-teal-600 text-white font-extrabold text-xs cursor-pointer">💾 Sauvegarder en JSON (Chrome)</button>
@@ -1616,7 +1704,7 @@
     </section>
 
     <footer id="bottom-nav" class="pt-2.5 border-t border-white/[0.06] flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs sm:text-sm text-slate-400">
-      <button type="button" data-tab="today" class="min-h-[44px] px-2 text-white font-bold cursor-pointer">Aujourd'hui</button>
+      <button type="button" data-tab="today" class="min-h-[44px] px-2 text-white font-bold cursor-pointer">Central</button>
       <span>•</span>
       <button type="button" data-tab="tasks" class="min-h-[44px] px-2 hover:text-white cursor-pointer">Toutes les tâches</button>
       <span>•</span>
